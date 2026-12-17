@@ -13,7 +13,7 @@
 | FR-001, FR-002 | T0 | Preexistente, inspección de código |
 | FR-005 Equipos locales y visitantes | T6 | Hecho, con evidencia |
 | FR-006 Rango efectivo de transacciones | T7 | Hecho, con evidencia |
-| FR-007 Validación del CLI | T8 | Pendiente |
+| FR-007 Validación del CLI | T8 | Hecho, con evidencia |
 | US-001 runtime (latencia / techo) | T9 | Pendiente |
 
 ## Tareas ejecutadas
@@ -74,11 +74,11 @@
 - **Aceptación:** con solo `--date`, las transacciones usan esa fecha como inicio y fin, nunca `None`; rango explícito intacto; ambas puntas normalizadas a `YYYY-MM-DD`.
 - **Verificación:** probe `/tmp/probe_t7.py` — PASS (`('2024-07-20', '2024-07-20')`, explícito intacto). Rangos parciales quedan como estaban (alcance T8).
 
-### T8 — Validación del CLI (FR-007)
+### T8 — Validación del CLI (FR-007) — Hecho
 
-- **Archivos:** `scraper/orchestrator.py` (`main()`).
+- **Archivos:** `scraper/orchestrator.py` (`main()`, `_positive_int`).
 - **Aceptación:** `--lg` desconocido y `batch`/`workers` no positivos fallan con mensaje de uso al inicio; fecha inválida en CLI → `parser.error` en vez de traceback.
-- **Verificación:** invocaciones de `main()` con args inválidos (exit 2).
+- **Verificación:** probe `/tmp/probe_t8.py` — PASS (4 casos → `SystemExit(2)`, caso válido intacto). `--lg` ahora requerido con `choices`; fechas se validan una vez y bajan normalizadas.
 
 ### T9 — Verificación runtime del fan-out (US-001)
 

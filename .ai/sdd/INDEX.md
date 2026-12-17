@@ -39,7 +39,7 @@
 | ID | Feature | Estado | Requirements | Design | Tasks | Review | Próxima acción |
 |----|---------|--------|--------------|--------|-------|--------|----------------|
 | 001 | Fiabilidad y errores de red | requirements:approved | approved | — | — | — | Diseñar design.md |
-| 002 | Pipeline y memoria | implementation:in-progress | approved | approved | approved | draft | Ejecutar T8 y T9 |
+| 002 | Pipeline y memoria | implementation:in-progress | approved | approved | approved | draft | Ejecutar T9 |
 | 003 | Escritura idempotente | requirements:draft | draft | — | — | — | Resolver Q-001 y aprobar |
 | 004 | Robustez del parsing | requirements:draft | draft | — | — | — | Aprobar requirements |
 | 005 | Operación y calidad | requirements:draft | draft | — | — | — | Resolver Q-001 y aprobar |

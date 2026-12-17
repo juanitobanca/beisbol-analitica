@@ -20,6 +20,17 @@ logger = logging.getLogger(__name__)
 DEFAULT_FAILED_FILE = "failed_game_pks.json"
 
 
+def _positive_int(value: str) -> int:
+    """Parse a CLI integer that must be strictly positive."""
+    try:
+        number = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"debe ser un entero, no {value!r}.") from None
+    if number <= 0:
+        raise argparse.ArgumentTypeError(f"debe ser un entero positivo, no {value!r}.")
+    return number
+
+
 def _load_retry_file(path: str) -> list[int]:
     """Load game PKs from a checkpoint JSON written by a previous run.
 
@@ -148,9 +159,10 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--date", default=default_date, help="Date format: YYYY_MM_DD")
     parser.add_argument("--startDate", dest="start_date", default=None, help="Date format: YYYY_MM_DD")
     parser.add_argument("--endDate", dest="end_date", default=None, help="Date format: YYYY_MM_DD")
-    parser.add_argument("--batch", default=settings.default_batch_size, type=int)
-    parser.add_argument("--lg", default=None, help="League code (e.g. MLB, LMB, SDC)")
-    parser.add_argument("--workers", default=settings.default_workers, type=int)
+    parser.add_argument("--batch", default=settings.default_batch_size, type=_positive_int)
+    parser.add_argument("--lg", required=True, choices=sorted(LEAGUE_ID),
+                        help="League code (e.g. MLB, LMB, SDC)")
+    parser.add_argument("--workers", default=settings.default_workers, type=_positive_int)
     parser.add_argument("--retry-file", dest="retry_file", default=None,
                         help="JSON with failed game PKs; skips the schedule query")
     parser.add_argument("--failed-file", dest="failed_file", default=DEFAULT_FAILED_FILE,
@@ -164,20 +176,29 @@ def main(argv: list[str] | None = None) -> None:
 
     engine = create_engine(args.con)
 
+    try:
+        date = normalize_date(args.date)
+        start_date = normalize_date(args.start_date)
+        end_date = normalize_date(args.end_date)
+    except ValueError as exc:
+        parser.error(str(exc))
+
     if args.retry_file:
         try:
             game_pks = _load_retry_file(args.retry_file)
         except ValueError as exc:
             parser.error(str(exc))
     else:
-        game_pks = get_schedule(args.date, args.start_date, args.end_date, sport_id, major_league_id)
-    if args.start_date is None and args.end_date is None:
-        tx_start = tx_end = args.date
+        game_pks = get_schedule(date, start_date, end_date, sport_id, major_league_id)
+
+    if start_date is None and end_date is None:
+        tx_start = tx_end = date
     else:
-        tx_start, tx_end = args.start_date, args.end_date
+        tx_start, tx_end = start_date, end_date
+        
     run(
         game_pks, args.batch, engine,
-        normalize_date(tx_start), normalize_date(tx_end),
+        tx_start, tx_end,
         major_league, major_league_id,
         max_workers=args.workers,
         failed_path=args.failed_file,
