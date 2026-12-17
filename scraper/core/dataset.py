@@ -1,9 +1,6 @@
 """Dataset utilities shared across all scrapers."""
 
-import logging
 from typing import Any
-
-logger = logging.getLogger(__name__)
 
 Dataset = dict[str, list[Any]]
 
@@ -34,23 +31,15 @@ def json_is_valid(json_data: dict) -> bool:
 
     The MLB Stats API returns a JSON object with a ``"message"`` key when
     something goes wrong server-side (sort-order violations, unknown games,
-    etc.).  Responses carrying the ``"Comparison method violates its general
-    contract!"`` message or ``messageNumber`` 1 or 13 have been observed as
-    server-side error markers and must be skipped rather than parsed.
+    etc.).  These responses must be skipped rather than parsed.
     """
     if not json_data.keys():
-        logger.debug("json_is_valid: empty response object, skipping.")
         return False
 
     if "message" in json_data and (
         json_data["message"] == "Comparison method violates its general contract!"
         or json_data.get("messageNumber") in [1, 13]
     ):
-        logger.debug(
-            "json_is_valid: server-side error marker (message=%r, messageNumber=%r), skipping.",
-            json_data.get("message"),
-            json_data.get("messageNumber"),
-        )
         return False
 
     return True

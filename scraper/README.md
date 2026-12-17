@@ -47,13 +47,8 @@ pip install -e ".[dev]"
 El archivo `config.yaml` en la raíz del proyecto contiene los valores por defecto:
 
 ```yaml
-base_url: "https://statsapi.mlb.com/api/v1"
-retry_delay_seconds: 1.0
-retry_backoff_factor: 2.0
-retry_max_delay_seconds: 30.0
-retry_max_attempts: 5
-http_timeout_seconds: 30
-http_user_agent: "beisbol-analitica-scraper/1.0"
+base_url: "http://statsapi.mlb.com/api/v1"
+retry_delay_seconds: 20
 people_batch_size: 100
 default_batch_size: 500
 default_workers: 10
