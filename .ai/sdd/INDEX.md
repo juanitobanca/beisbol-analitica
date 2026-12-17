@@ -31,7 +31,7 @@
 
 | Campo | Valor | Notas |
 |-------|-------|-------|
-| Next Feature ID | 011 | Specs 001–010 creados |
+| Next Feature ID | 016 | Specs 001–015 creados |
 | Problemas de numeración | ninguno | |
 
 ## Specs
@@ -48,6 +48,11 @@
 | 008 | Integridad referencial | requirements:draft | draft | — | — | — | Aprobar requirements |
 | 009 | Tipos numéricos en staging | requirements:draft | draft | — | — | — | Aprobar requirements |
 | 010 | Higiene de scripts SQL | requirements:draft | draft | — | — | — | Aprobar requirements |
+| 011 | Nombre de rival correcto | requirements:draft | draft | — | — | — | Resolver Q-001 y aprobar |
+| 012 | UPDATEs aplicables por tabla | requirements:draft | draft | — | — | — | Resolver Q-001 y aprobar |
+| 013 | Sustituciones exactas | requirements:draft | draft | — | — | — | Aprobar requirements |
+| 014 | Booleanos una convención | requirements:draft | draft | — | — | — | Aprobar requirements |
+| 015 | Staging muerto y equipos | requirements:draft | draft | — | — | — | Resolver Q-001 y aprobar |
 
 ## Handoff
 
