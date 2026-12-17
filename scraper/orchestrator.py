@@ -13,7 +13,7 @@ from constants.table_names import STG_OFFICIALS
 from core.config import settings
 from pipeline import ChunkResult, scrape_chunk
 from scrapers import People, Transactions
-from scheduler import get_schedule
+from scheduler import get_schedule, normalize_date
 
 logger = logging.getLogger(__name__)
 
@@ -171,9 +171,13 @@ def main(argv: list[str] | None = None) -> None:
             parser.error(str(exc))
     else:
         game_pks = get_schedule(args.date, args.start_date, args.end_date, sport_id, major_league_id)
+    if args.start_date is None and args.end_date is None:
+        tx_start = tx_end = args.date
+    else:
+        tx_start, tx_end = args.start_date, args.end_date
     run(
         game_pks, args.batch, engine,
-        args.start_date, args.end_date,
+        normalize_date(tx_start), normalize_date(tx_end),
         major_league, major_league_id,
         max_workers=args.workers,
         failed_path=args.failed_file,

@@ -18,9 +18,8 @@
 
 ## Orden de trabajo pendiente
 
-1. T7: fallback de rango de transacciones a `--date` (FR-006).
-2. T8: validación del CLI + `parser.error` para fechas inválidas (FR-007).
-3. T9: verificación runtime del fan-out US-001 contra una fecha real.
+1. T8: validación del CLI + `parser.error` para fechas inválidas (FR-007).
+2. T9: verificación runtime del fan-out US-001 contra una fecha real.
 
 ## Archivos
 

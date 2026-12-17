@@ -12,7 +12,7 @@
 | US-003 (checkpoint + retry) | T3, T4 | Hecho, con evidencia |
 | FR-001, FR-002 | T0 | Preexistente, inspección de código |
 | FR-005 Equipos locales y visitantes | T6 | Hecho, con evidencia |
-| FR-006 Rango efectivo de transacciones | T7 | Pendiente |
+| FR-006 Rango efectivo de transacciones | T7 | Hecho, con evidencia |
 | FR-007 Validación del CLI | T8 | Pendiente |
 | US-001 runtime (latencia / techo) | T9 | Pendiente |
 
@@ -68,11 +68,11 @@
 - **Aceptación:** `seen_teams` incluye `homeId` y `awayId`.
 - **Verificación:** probe `/tmp/probe_t6.py` — PASS (`[119, 147]`, `None` filtrado).
 
-### T7 — Rango efectivo de transacciones (FR-006)
+### T7 — Rango efectivo de transacciones (FR-006) — Hecho
 
-- **Archivos:** `scraper/orchestrator.py` (`run()`, `main()`).
-- **Aceptación:** con solo `--date`, las transacciones usan esa fecha como inicio y fin, nunca `None`.
-- **Verificación:** probe del rango pasado a `Transactions.set_data`.
+- **Archivos:** `scraper/orchestrator.py` (`main()`).
+- **Aceptación:** con solo `--date`, las transacciones usan esa fecha como inicio y fin, nunca `None`; rango explícito intacto; ambas puntas normalizadas a `YYYY-MM-DD`.
+- **Verificación:** probe `/tmp/probe_t7.py` — PASS (`('2024-07-20', '2024-07-20')`, explícito intacto). Rangos parciales quedan como estaban (alcance T8).
 
 ### T8 — Validación del CLI (FR-007)
 
