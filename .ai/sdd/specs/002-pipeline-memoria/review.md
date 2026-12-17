@@ -1,6 +1,6 @@
 # Review: Pipeline y memoria del scraper
 
-> Status: Draft (revisión no final: el diseño y las tareas aún no están aprobados)
+> Status: Draft (revisión parcial: diseño y tareas aprobados; final pendiente de T6–T8 y F-001)
 > Spec: `002-pipeline-memoria`
 > Alcance revisado: slices US-002 y US-003 (código en `HEAD`: commits `2745b9c`, `654eb23`, `8283733`). US-001 solo por inspección.
 

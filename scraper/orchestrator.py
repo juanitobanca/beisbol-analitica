@@ -77,6 +77,7 @@ def _scrape_and_insert_chunk(
 
     ctx = chunk.ctx
     seen_teams.update(ctx.context_metrics["homeId"])
+    seen_teams.update(ctx.context_metrics["awayId"])
 
 
 def run(

@@ -1,6 +1,6 @@
 # Design: Pipeline y memoria del scraper
 
-> Status: Draft
+> Status: Approved
 > Spec: `002-pipeline-memoria`
 > Alcance: slices US-002 (corrida determinista) y US-003 (checkpoint de fallidos). US-001 (fan-out) preexistente y sin cambios. FR-005/FR-006/FR-007 quedan fuera de este diseño.
 

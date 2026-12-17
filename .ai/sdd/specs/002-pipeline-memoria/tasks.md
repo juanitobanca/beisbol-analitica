@@ -1,6 +1,6 @@
 # Tasks: Pipeline y memoria del scraper
 
-> Status: Draft (no vinculante: el diseño aún no está aprobado)
+> Status: Approved
 > Spec: `002-pipeline-memoria`
 > Slices ejecutados: US-002, US-003. Pendientes: FR-005, FR-006, FR-007, verificación runtime US-001.
 
