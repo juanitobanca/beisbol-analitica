@@ -25,9 +25,11 @@ def get_schedule(
         league_id:  MLB Stats API league identifier.
 
     Returns:
-        Deduplicated list of game PKs.
+        Deduplicated, sorted list of game PKs.
     """
     logger.info("Getting schedules.")
+
+    games: set[int] = set()
 
     league_param = "" if league_id == 1 else f"&leagueId={league_id}"
 
@@ -40,11 +42,10 @@ def get_schedule(
 
     schedule = http_client.get_json(schedule_url(query))
 
-    games: set[int] = {
-        g["gamePk"]
-        for d in schedule["dates"]
-        for g in d["games"]
-    }
+    for d in schedule.get("dates", []):
+        for g in d.get("games", []):
+            if "gamePk" in g:
+                games.add(g["gamePk"])
 
     logger.info("Done getting schedules. Found %d games.", len(games))
-    return list(games)
+    return sorted(games)
