@@ -1,6 +1,7 @@
 """Orchestrator: coordinates schedule fetching, scraping, and database insertion."""
 
 import argparse
+import json
 import logging
 from datetime import datetime as dt, timedelta as td
 
@@ -15,6 +16,34 @@ from scrapers import People, Transactions
 from scheduler import get_schedule
 
 logger = logging.getLogger(__name__)
+
+DEFAULT_FAILED_FILE = "failed_game_pks.json"
+
+
+def _load_retry_file(path: str) -> list[int]:
+    """Load game PKs from a checkpoint JSON written by a previous run.
+
+    Accepts the {"failed_game_pks": [...]} format this module writes,
+    or a bare JSON list of ints. Returns them sorted and deduplicated.
+
+    Raises:
+        ValueError: if the file cannot be read or has no integer PKs.
+    """
+    try:
+        with open(path) as f:
+            payload = json.load(f)
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"No se pudo leer el archivo de reintento {path!r}: {exc}") from exc
+
+    if isinstance(payload, dict):
+        if "failed_game_pks" not in payload:
+            raise ValueError(f"El archivo {path!r} no contiene la clave 'failed_game_pks'.")
+        payload = payload["failed_game_pks"]
+
+    if not isinstance(payload, list):
+        raise ValueError(f"El archivo {path!r} debe contener una lista de game PKs enteros.")
+
+    return sorted(set(payload))
 
 
 def _scrape_and_insert_chunk(
@@ -59,6 +88,7 @@ def run(
     major_league: str,
     major_league_id: int,
     max_workers: int = 10,
+    failed_path: str | None = None,
 ) -> None:
     """Scrape all games in batches and persist results to the database."""
     logger.info("Starting pipeline for %d games.", len(game_pks))
@@ -90,15 +120,21 @@ def run(
             db.insert_dataset(dataset, engine, table_name)
 
     if all_failed:
+        failed = sorted(set(all_failed))
         logger.error(
             "Pipeline finished with %d/%d games failed: %s",
-            len(all_failed), len(game_pks), all_failed,
+            len(failed), len(game_pks), failed,
         )
+        if failed_path:
+            with open(failed_path, "w") as f:
+                json.dump({"failed_game_pks": failed}, f)
+            logger.info("Failed game PKs written to %s.", failed_path)
     else:
         logger.info("Pipeline finished successfully. %d games processed.", len(game_pks))
 
 
-if __name__ == "__main__":
+def main(argv: list[str] | None = None) -> None:
+    """Parse CLI args and run the pipeline, optionally from a retry file."""
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
@@ -114,8 +150,12 @@ if __name__ == "__main__":
     parser.add_argument("--batch", default=settings.default_batch_size, type=int)
     parser.add_argument("--lg", default=None, help="League code (e.g. MLB, LMB, SDC)")
     parser.add_argument("--workers", default=settings.default_workers, type=int)
+    parser.add_argument("--retry-file", dest="retry_file", default=None,
+                        help="JSON with failed game PKs; skips the schedule query")
+    parser.add_argument("--failed-file", dest="failed_file", default=DEFAULT_FAILED_FILE,
+                        help="Where to write the JSON of failed game PKs")
 
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     major_league = args.lg
     major_league_id = LEAGUE_ID[args.lg]
@@ -123,10 +163,21 @@ if __name__ == "__main__":
 
     engine = create_engine(args.con)
 
-    game_pks = get_schedule(args.date, args.start_date, args.end_date, sport_id, major_league_id)
+    if args.retry_file:
+        try:
+            game_pks = _load_retry_file(args.retry_file)
+        except ValueError as exc:
+            parser.error(str(exc))
+    else:
+        game_pks = get_schedule(args.date, args.start_date, args.end_date, sport_id, major_league_id)
     run(
         game_pks, args.batch, engine,
         args.start_date, args.end_date,
         major_league, major_league_id,
         max_workers=args.workers,
+        failed_path=args.failed_file,
     )
+
+
+if __name__ == "__main__":
+    main()
