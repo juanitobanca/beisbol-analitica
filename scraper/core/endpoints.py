@@ -32,6 +32,15 @@ def schedule_url(query_string: str) -> str:
     return f"{_base()}/schedule?{query_string}"
 
 
-def transactions_url(team_id: int, start_date: str, end_date: str) -> str:
-    """Return the URL for team transactions within a date range."""
-    return f"{_base()}/transactions?teamId={team_id}&startDate={start_date}&endDate={end_date}"
+def transactions_url(
+    team_id: int,
+    start_date: str | None = None,
+    end_date: str | None = None,
+) -> str:
+    """Return the URL for team transactions, omitting absent date bounds."""
+    query = f"teamId={team_id}"
+    if start_date:
+        query += f"&startDate={start_date}"
+    if end_date:
+        query += f"&endDate={end_date}"
+    return f"{_base()}/transactions?{query}"

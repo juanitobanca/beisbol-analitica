@@ -95,6 +95,8 @@ python orchestrator.py --lg MLB --batch 200 --workers 5
 | `--con` | `sqlite:///baseball.db` | Connection string de SQLAlchemy |
 | `--batch` | 500 | Juegos por batch antes de insertar en BD |
 | `--workers` | 10 | Hilos concurrentes para scraping |
+| `--failed-file` | `failed_game_pks.json` | Guarda los game PKs fallidos para reintentarlos (`--no-failed-file` lo omite) |
+| `--retry-file` | — | Reintenta los game PKs de un JSON de fallidos en vez de consultar el schedule |
 
 ## Arquitectura
 
