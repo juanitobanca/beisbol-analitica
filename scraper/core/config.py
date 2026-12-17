@@ -15,7 +15,8 @@ def _load_yaml() -> dict:
 
 
 class Settings(BaseSettings):
-    base_url: str = "http://statsapi.mlb.com/api/v1"
+    base_url: str = "https://statsapi.mlb.com/api/v1"
+    user_agent: str = "beisbol-scrapper"
     retry_delay_seconds: int = 20
     people_batch_size: int = 100
     default_batch_size: int = 500

@@ -1,6 +1,6 @@
 # Beisbol Analítica — Scraper
 
-Scraper de datos de béisbol que extrae información estructurada desde la [MLB Stats API](http://statsapi.mlb.com/api/v1) y la carga en una base de datos relacional. Cubre MLB y múltiples ligas latinoamericanas e internacionales.
+Scraper de datos de béisbol que extrae información estructurada desde la [MLB Stats API](https://statsapi.mlb.com/api/v1) y la carga en una base de datos relacional. Cubre MLB y múltiples ligas latinoamericanas e internacionales.
 
 ## Ligas soportadas
 
@@ -47,7 +47,7 @@ pip install -e ".[dev]"
 El archivo `config.yaml` en la raíz del proyecto contiene los valores por defecto:
 
 ```yaml
-base_url: "http://statsapi.mlb.com/api/v1"
+base_url: "https://statsapi.mlb.com/api/v1"
 retry_delay_seconds: 20
 people_batch_size: 100
 default_batch_size: 500
