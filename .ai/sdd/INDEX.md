@@ -31,7 +31,7 @@
 
 | Campo | Valor | Notas |
 |-------|-------|-------|
-| Next Feature ID | 006 | Specs 001–005 creados |
+| Next Feature ID | 011 | Specs 001–010 creados |
 | Problemas de numeración | ninguno | |
 
 ## Specs
@@ -43,6 +43,11 @@
 | 003 | Escritura idempotente | requirements:draft | draft | — | — | — | Resolver Q-001 y aprobar |
 | 004 | Robustez del parsing | requirements:draft | draft | — | — | — | Aprobar requirements |
 | 005 | Operación y calidad | requirements:draft | draft | — | — | — | Resolver Q-001 y aprobar |
+| 006 | DDL seguro | requirements:draft | draft | — | — | — | Aprobar requirements |
+| 007 | Staging limpio y actualización | requirements:draft | draft | — | — | — | Resolver Q-001 y aprobar |
+| 008 | Integridad referencial | requirements:draft | draft | — | — | — | Aprobar requirements |
+| 009 | Tipos numéricos en staging | requirements:draft | draft | — | — | — | Aprobar requirements |
+| 010 | Higiene de scripts SQL | requirements:draft | draft | — | — | — | Aprobar requirements |
 
 ## Handoff
 
