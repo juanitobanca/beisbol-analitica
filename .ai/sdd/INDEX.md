@@ -31,14 +31,18 @@
 
 | Campo | Valor | Notas |
 |-------|-------|-------|
-| Next Feature ID | 001 | No hay specs todavía |
+| Next Feature ID | 006 | Specs 001–005 creados |
 | Problemas de numeración | ninguno | |
 
 ## Specs
 
 | ID | Feature | Estado | Requirements | Design | Tasks | Review | Próxima acción |
 |----|---------|--------|--------------|--------|-------|--------|----------------|
-| | | | | | | | |
+| 001 | Fiabilidad y errores de red | requirements:draft | draft | — | — | — | Aprobar requirements |
+| 002 | Pipeline y memoria | requirements:draft | draft | — | — | — | Aprobar requirements |
+| 003 | Escritura idempotente | requirements:draft | draft | — | — | — | Resolver Q-001 y aprobar |
+| 004 | Robustez del parsing | requirements:draft | draft | — | — | — | Aprobar requirements |
+| 005 | Operación y calidad | requirements:draft | draft | — | — | — | Resolver Q-001 y aprobar |
 
 ## Handoff
 
