@@ -11,7 +11,7 @@
 | US-002 (orden + fechas) | T1, T2 | Hecho, con evidencia |
 | US-003 (checkpoint + retry) | T3, T4 | Hecho, con evidencia |
 | FR-001, FR-002 | T0 | Preexistente, inspección de código |
-| FR-005 Equipos locales y visitantes | T6 | Pendiente |
+| FR-005 Equipos locales y visitantes | T6 | Hecho, con evidencia |
 | FR-006 Rango efectivo de transacciones | T7 | Pendiente |
 | FR-007 Validación del CLI | T8 | Pendiente |
 | US-001 runtime (latencia / techo) | T9 | Pendiente |
@@ -53,13 +53,20 @@
 - **Aceptación:** reprocesa solo los PKs del archivo sin consultar el schedule; archivo ilegible o malformado → error CLI (exit 2); deja checkpoint nuevo si vuelve a haber fallos.
 - **Verificación:** probe `/tmp/probe_us003_post.py` casos 3–4 — PASS (schedule omitido, chunks `[[10], [30]]`, checkpoint reescrito).
 
+### T4-bis — Validación de enteros en el loader (F-001)
+
+- **Cubre:** US-003 (robustez del retry).
+- **Archivos:** `scraper/orchestrator.py` (`_load_retry_file`).
+- **Aceptación:** una lista mixta (`[1, "x"]`) levanta `ValueError` limpio en vez de `TypeError` crudo.
+- **Verificación:** probe `/tmp/probe_us003_post.py` caso 3 — PASS (más stub del probe actualizado con `awayId` por T6).
+
 ## Tareas pendientes
 
-### T6 — Rastrear `awayId` (FR-005)
+### T6 — Rastrear `awayId` (FR-005) — Hecho
 
-- **Archivos:** `scraper/orchestrator.py` (`seen_teams`, línea de `homeId`).
+- **Archivos:** `scraper/orchestrator.py` (`seen_teams`).
 - **Aceptación:** `seen_teams` incluye `homeId` y `awayId`.
-- **Verificación:** probe con `context_metrics` de ambos lados.
+- **Verificación:** probe `/tmp/probe_t6.py` — PASS (`[119, 147]`, `None` filtrado).
 
 ### T7 — Rango efectivo de transacciones (FR-006)
 
@@ -92,5 +99,4 @@
 
 ## Bloqueadores
 
-- F-001 (`review.md`): loader acepta listas mixtas y revienta con `TypeError`. Propuesta: validar enteros (T4-bis).
-- El cierre del spec requiere ejecutar T6–T8.
+- El cierre del spec requiere ejecutar T7–T8 (T6 hecho).

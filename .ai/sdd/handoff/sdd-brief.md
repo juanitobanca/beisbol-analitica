@@ -18,11 +18,9 @@
 
 ## Orden de trabajo pendiente
 
-1. T4-bis (F-001): validar elementos enteros en `_load_retry_file` (hoy una lista mixta revienta con `TypeError`).
-2. T6: rastrear `awayId` además de `homeId` (FR-005).
-3. T7: fallback de rango de transacciones a `--date` (FR-006).
-4. T8: validación del CLI + `parser.error` para fechas inválidas (FR-007).
-5. T9: verificación runtime del fan-out US-001 contra una fecha real.
+1. T7: fallback de rango de transacciones a `--date` (FR-006).
+2. T8: validación del CLI + `parser.error` para fechas inválidas (FR-007).
+3. T9: verificación runtime del fan-out US-001 contra una fecha real.
 
 ## Archivos
 

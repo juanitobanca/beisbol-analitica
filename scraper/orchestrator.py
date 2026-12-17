@@ -40,7 +40,7 @@ def _load_retry_file(path: str) -> list[int]:
             raise ValueError(f"El archivo {path!r} no contiene la clave 'failed_game_pks'.")
         payload = payload["failed_game_pks"]
 
-    if not isinstance(payload, list):
+    if not isinstance(payload, list) or not all(isinstance(pk, int) for pk in payload):
         raise ValueError(f"El archivo {path!r} debe contener una lista de game PKs enteros.")
 
     return sorted(set(payload))

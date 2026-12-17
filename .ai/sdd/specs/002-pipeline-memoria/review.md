@@ -54,7 +54,7 @@ Verdict: PASS (justifica la normalización)
 
 ## Hallazgos
 
-- **F-001 (medio):** `_load_retry_file` acepta listas mixtas (`[1, "x"]`) y `sorted()` levanta `TypeError` crudo en vez del `ValueError` documentado. El docstring promete validación de enteros que el código no hace. Propuesta: validar elementos (T4-bis).
+- **F-001 (medio, resuelto):** `_load_retry_file` validaba formato pero no elementos; una lista mixta reventaba con `TypeError`. Corregido con chequeo de enteros (T4-bis) y verificado en probe caso 3.
 - **F-002 (alcance):** FR-005 (`awayId`), FR-006 (fallback de rango) y FR-007 (validación CLI) siguen pendientes. El spec 002 no puede cerrarse sin T6–T8.
 - **F-003 (nota):** US-001 verificado solo por inspección; falta T9 en runtime.
 - **F-004 (bajo):** fecha inválida en `--date` termina en traceback (`ValueError` desde `scheduler`); con FR-007 debería ser `parser.error`. Cubierto por T8.
