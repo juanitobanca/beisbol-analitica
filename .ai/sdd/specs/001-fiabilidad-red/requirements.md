@@ -1,6 +1,6 @@
 # Feature: Fiabilidad y errores de red del scraper
 
-> Status: Draft
+> Status: Approved
 > Source: plan de optimización del scraper (paso 1), aprobado en conversación
 
 ## Overview

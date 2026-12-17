@@ -20,8 +20,8 @@ En rangos de meses (miles de juegos), la latencia secuencial 3x y la falta de ch
 **So that** baje la latencia sin riesgo de ban por exceso de concurrencia
 
 **Acceptance Criteria:**
-- [ ] La latencia por juego sano tiende a la del endpoint más lento, no a la suma de los tres
-- [ ] La concurrencia total nunca supera `max_workers`
+- [x] La latencia por juego sano tiende a la del endpoint más lento, no a la suma de los tres
+- [x] La concurrencia total nunca supera `max_workers`
 
 ### US-002: Corrida determinista
 
