@@ -50,8 +50,8 @@ Las corridas cubren 11 ligas y rangos de meses: un puñado de juegos problemáti
 **So that** se pueda diagnosticar sin tumbar juegos ni inundar el log normal
 
 **Acceptance Criteria:**
-- [ ] Un campo con fallo de extracción guarda `None` y loguea el nombre del campo en debug
-- [ ] Una respuesta marcada como error de servidor queda registrada como descartada en debug
+- [x] Un campo con fallo de extracción guarda `None` y loguea el nombre del campo en debug
+- [x] Una respuesta marcada como error de servidor queda registrada como descartada en debug
 
 ## Functional Requirements
 

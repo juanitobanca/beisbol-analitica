@@ -1,8 +1,11 @@
 """Central JSON field extraction utility."""
 
+import logging
 from typing import Any, Callable
 
 from .dataset import Dataset
+
+logger = logging.getLogger(__name__)
 
 Resolver = Callable[[dict | None, str], Any]
 
@@ -12,7 +15,8 @@ def extract_fields(node: dict | None, fields: list[str], dataset: Dataset, resol
     for field in fields:
         try:
             value = resolver(node, field)
-        except Exception:
+        except Exception as exc:
+            logger.debug("extract_fields: resolver failed for field %r: %s", field, exc)
             value = None
         dataset[field].append(value)
 
