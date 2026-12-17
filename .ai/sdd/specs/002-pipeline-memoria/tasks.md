@@ -80,11 +80,12 @@
 - **Aceptación:** `--lg` desconocido y `batch`/`workers` no positivos fallan con mensaje de uso al inicio; fecha inválida en CLI → `parser.error` en vez de traceback.
 - **Verificación:** probe `/tmp/probe_t8.py` — PASS (4 casos → `SystemExit(2)`, caso válido intacto). `--lg` ahora requerido con `choices`; fechas se validan una vez y bajan normalizadas.
 
-### T9 — Verificación runtime del fan-out (US-001)
+### T9 — Verificación runtime del fan-out (US-001) — Hecho
 
-- **Archivos:** `scraper/pipeline.py` (sin cambios previstos).
+- **Archivos:** `scraper/pipeline.py` (sin cambios).
 - **Aceptación:** latencia por juego sano ≈ endpoint más lento; concurrencia total ≤ `max_workers`.
-- **Verificación:** corrida instrumentada contra una fecha real (P-005: una fecha antes que rangos).
+- **Evidencia runtime (operador, 2026-09-27, 3 PKs, `/tmp/run_t9.py`):** `workers=9: wall=4.3s slowest=4.3s sum=6.4s max_inflight=9 failed=[]`; `workers=3: wall=1.6s slowest=1.5s sum=1.9s max_inflight=3 failed=[]`. `wall ≈ slowest` y techo respetado en ambas.
+- **Premisa HTTP previa (juego 822679):** serie 25,8 s vs paralelo 5,7 s ≈ endpoint más lento.
 
 ## Readiness Check
 
