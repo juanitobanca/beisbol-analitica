@@ -1,26 +1,11 @@
 """Fetches game PKs from the MLB Stats API schedule endpoint."""
 
 import logging
-import re
 
 from core.endpoints import schedule_url
 from core.http_client import http_client
 
 logger = logging.getLogger(__name__)
-
-_DATE_RE = re.compile(r"^\d{4}[-_]\d{2}[-_]\d{2}$")
-
-
-def normalize_date(value: str | None) -> str | None:
-    """Normalize a ``YYYY_MM_DD`` or ``YYYY-MM-DD`` date to ``YYYY-MM-DD``.
-
-    Returns *None* unchanged. Raises :class:`ValueError` for any other format.
-    """
-    if value is None:
-        return None
-    if not _DATE_RE.match(value):
-        raise ValueError(f"Invalid date format {value!r}, expected YYYY_MM_DD or YYYY-MM-DD.")
-    return value.replace("_", "-")
 
 
 def get_schedule(
@@ -40,13 +25,9 @@ def get_schedule(
         league_id:  MLB Stats API league identifier.
 
     Returns:
-        Sorted, deduplicated list of game PKs.
+        Deduplicated list of game PKs.
     """
     logger.info("Getting schedules.")
-
-    date = normalize_date(date)
-    start_date = normalize_date(start_date)
-    end_date = normalize_date(end_date)
 
     league_param = "" if league_id == 1 else f"&leagueId={league_id}"
 
@@ -61,10 +42,9 @@ def get_schedule(
 
     games: set[int] = {
         g["gamePk"]
-        for d in schedule.get("dates", [])
-        for g in d.get("games", [])
+        for d in schedule["dates"]
+        for g in d["games"]
     }
 
-    game_pks = sorted(games)
-    logger.info("Done getting schedules. Found %d games.", len(game_pks))
-    return game_pks
+    logger.info("Done getting schedules. Found %d games.", len(games))
+    return list(games)
