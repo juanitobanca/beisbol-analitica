@@ -5,11 +5,17 @@ import random
 import time
 
 import requests
-from requests.exceptions import HTTPError
 
 from .config import settings
 
 logger = logging.getLogger(__name__)
+
+# Client errors that are transient by definition and worth retrying.
+# Every other 4xx fails fast; 5xx always goes through the retry path below.
+RETRYABLE_STATUS_CODES = frozenset({408, 425, 429})
+
+# Upper bound for a single wait between retries.
+RETRY_MAX_DELAY_SECONDS = 60.0
 
 
 class MLBHttpClient:
@@ -36,14 +42,17 @@ class MLBHttpClient:
                 return response.json()
             except requests.RequestException as exc:
                 status = exc.response.status_code if exc.response is not None else None
-                if status is not None and 400 <= status < 500 and status not in {408, 425, 429}:
+                if status is not None and 400 <= status < 500 and status not in RETRYABLE_STATUS_CODES:
                     raise RuntimeError(f"Request failed for {url}: {exc}") from exc
 
                 last_exc = exc
                 logger.warning("Attempt %d/%d failed for %s: %s", attempt, max_retries, url, exc)
 
             if attempt < max_retries:
-                delay = settings.retry_delay_seconds * 2 ** (attempt - 1)
+                delay = min(
+                    settings.retry_delay_seconds * 2 ** (attempt - 1),
+                    RETRY_MAX_DELAY_SECONDS,
+                )
                 time.sleep(delay + random.uniform(0, settings.retry_delay_seconds))
 
         raise RuntimeError(

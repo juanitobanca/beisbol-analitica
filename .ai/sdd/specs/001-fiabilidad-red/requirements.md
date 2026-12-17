@@ -32,7 +32,7 @@ Las corridas cubren 11 ligas y rangos de meses: un puñado de juegos problemáti
 **Acceptance Criteria:**
 - [ ] Dos 500 seguidos de un 200 recuperan el juego con esperas crecientes entre intentos
 - [ ] Un timeout persistente agota los intentos configurados y reporta el juego como fallido
-- [ ] El peor caso por juego está acotado y documentado (redefinido tras el cambio de fórmula, ver Q-001)
+- [x] El peor caso por juego está acotado y documentado (tope 60s, peor caso ~8–11 min)
 
 ### US-003: Respeto a Retry-After
 
@@ -73,9 +73,9 @@ WHEN la respuesta 429 trae cabecera `Retry-After` válida
 THE SYSTEM SHALL esperar al menos esos segundos
 SO THAT se respete el rate limiting de la API
 
-### FR-004: Intentos acotados y configurables — Must Have
+### FR-004: Intentos acotados — Must Have
 
-THE SYSTEM SHALL limitar los intentos por defecto a 5 y permitir ajustarlos por configuración
+THE SYSTEM SHALL limitar los reintentos a un máximo fijo (10 por defecto, definido en el cliente)
 SO THAT el peor caso por juego sea predecible
 
 ### FR-005: Cliente identificable y seguro — Should Have
@@ -98,7 +98,7 @@ SO THAT se sepa por qué se salta un juego
 
 ### NFR-001: Fiabilidad
 
-- Con la fórmula vigente (base 20s con duplicación, 10 intentos), el peor caso por juego ronda ~2.8h de esperas acumuladas (antes: ~180s con espera fija). Pendiente de acotar en Q-001.
+- Con tope 60s por espera (base 20s con duplicación, 10 intentos), el peor caso por juego es ~480s deterministas + hasta ~180s de jitter ≈ 8–11 min (antes del tope: ~2.8h; original fijo: ~180s).
 
 ### NFR-002: Sin nuevas dependencias
 
@@ -122,9 +122,9 @@ SO THAT se sepa por qué se salta un juego
 
 ## Decisions
 
-### D-001: Fail-fast en 4xx salvo 429
+### D-001: Fail-fast en 4xx salvo transitorios
 
-**Decision:** Los 4xx (excepto 429) no se reintentan.
+**Decision:** Los 4xx no se reintentan, salvo 408/425/429 que son transitorios por definición.
 **Reason:** Reintentar un error permanente solo quema tiempo e hilos.
 **Source:** plan de optimización aprobado en conversación.
 **Impacts:** FR-001, US-001
@@ -143,11 +143,18 @@ SO THAT se sepa por qué se salta un juego
 **Source:** plan de optimización aprobado en conversación.
 **Impacts:** FR-005
 
+### D-004: Tope de 60s por espera
+
+**Decision:** Opción A — `min(base * 2^(intento-1), 60s)` como constante del módulo (`RETRY_MAX_DELAY_SECONDS`).
+**Reason:** Recorta la cola larga sin tocar tolerancia, intentos ni base.
+**Source:** Q-001, resuelta por el operador.
+**Impacts:** FR-002, NFR-001
+
 ## Questions
 
 ### Q-001: ¿Cómo se acota el peor caso del backoff?
 
-**Status:** open
+**Status:** answered (Opción A — tope 60s, implementado y verificado en probe)
 **Why it matters:** Con base 20s y 10 intentos, el peor caso ronda ~2.8h de esperas por juego, muy por encima del original (~180s). Sin tope, un juego con fallo persistente bloquea un hilo horas.
 **Recommended:** Opción A — tope por espera, porque conserva la tolerancia actual y solo recorta la cola larga.
 

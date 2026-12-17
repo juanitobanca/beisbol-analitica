@@ -38,7 +38,7 @@
 
 | ID | Feature | Estado | Requirements | Design | Tasks | Review | Próxima acción |
 |----|---------|--------|--------------|--------|-------|--------|----------------|
-| 001 | Fiabilidad y errores de red | requirements:draft | draft | — | — | — | Resolver Q-001 y aprobar |
+| 001 | Fiabilidad y errores de red | requirements:draft | draft | — | — | — | Aprobar requirements |
 | 002 | Pipeline y memoria | requirements:draft | draft | — | — | — | Aprobar requirements |
 | 003 | Escritura idempotente | requirements:draft | draft | — | — | — | Resolver Q-001 y aprobar |
 | 004 | Robustez del parsing | requirements:draft | draft | — | — | — | Aprobar requirements |
