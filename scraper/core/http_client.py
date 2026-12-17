@@ -1,6 +1,7 @@
 """HTTP client for the MLB Stats API with retry logic."""
 
 import logging
+import random
 import time
 
 import requests
@@ -33,31 +34,17 @@ class MLBHttpClient:
                 response = self._session.get(url, timeout=30)
                 response.raise_for_status()
                 return response.json()
-            except HTTPError as exc:
+            except requests.RequestException as exc:
                 status = exc.response.status_code if exc.response is not None else None
-                if status is not None and status != 429 and 400 <= status < 500:
+                if status is not None and 400 <= status < 500 and status not in {408, 425, 429}:
                     raise RuntimeError(f"Request failed for {url}: {exc}") from exc
+
                 last_exc = exc
-                logger.warning(
-                    "Attempt %d/%d failed for %s: %s",
-                    attempt,
-                    max_retries,
-                    url,
-                    exc,
-                )
-                if attempt < max_retries:
-                    time.sleep(settings.retry_delay_seconds)
-            except Exception as exc:
-                last_exc = exc
-                logger.warning(
-                    "Attempt %d/%d failed for %s: %s",
-                    attempt,
-                    max_retries,
-                    url,
-                    exc,
-                )
-                if attempt < max_retries:
-                    time.sleep(settings.retry_delay_seconds)
+                logger.warning("Attempt %d/%d failed for %s: %s", attempt, max_retries, url, exc)
+
+            if attempt < max_retries:
+                delay = settings.retry_delay_seconds * 2 ** (attempt - 1)
+                time.sleep(delay + random.uniform(0, settings.retry_delay_seconds))
 
         raise RuntimeError(
             f"All {max_retries} attempts exhausted for {url}"

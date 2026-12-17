@@ -20,8 +20,8 @@ Las corridas cubren 11 ligas y rangos de meses: un puñado de juegos problemáti
 **So that** no se quemen ~200s por juego ante peticiones inválidas o recursos inexistentes
 
 **Acceptance Criteria:**
-- [ ] Un 404 produce exactamente 1 llamada HTTP y un error reportado
-- [ ] Ningún 4xx (salvo 429) genera esperas entre reintentos
+- [x] Un 404 produce exactamente 1 llamada HTTP y un error reportado
+- [x] Ningún 4xx (salvo 429) genera esperas entre reintentos
 
 ### US-002: Reintentos con criterio ante fallos transitorios
 
@@ -32,7 +32,7 @@ Las corridas cubren 11 ligas y rangos de meses: un puñado de juegos problemáti
 **Acceptance Criteria:**
 - [ ] Dos 500 seguidos de un 200 recuperan el juego con esperas crecientes entre intentos
 - [ ] Un timeout persistente agota los intentos configurados y reporta el juego como fallido
-- [ ] El peor caso por juego ronda ~30s, no ~200s
+- [ ] El peor caso por juego está acotado y documentado (redefinido tras el cambio de fórmula, ver Q-001)
 
 ### US-003: Respeto a Retry-After
 
@@ -98,7 +98,7 @@ SO THAT se sepa por qué se salta un juego
 
 ### NFR-001: Fiabilidad
 
-- El peor caso por juego con valores por defecto ronda ~30s (antes ~200s).
+- Con la fórmula vigente (base 20s con duplicación, 10 intentos), el peor caso por juego ronda ~2.8h de esperas acumuladas (antes: ~180s con espera fija). Pendiente de acotar en Q-001.
 
 ### NFR-002: Sin nuevas dependencias
 
@@ -129,12 +129,12 @@ SO THAT se sepa por qué se salta un juego
 **Source:** plan de optimización aprobado en conversación.
 **Impacts:** FR-001, US-001
 
-### D-002: Backoff exponencial con valores por defecto 1s / factor 2 / tope 30s / 5 intentos
+### D-002: Backoff exponencial sobre la base configurada
 
-**Decision:** Espera base de 1s (antes 20s fijos), factor 2, tope 30s, 5 intentos, timeout 30s.
-**Reason:** Baja el peor caso de ~200s a ~30s manteniendo tolerancia a baches.
-**Source:** plan de optimización aprobado en conversación.
-**Impacts:** FR-002, FR-004, NFR-001
+**Decision:** Espera `retry_delay_seconds * 2^(intento-1)` más jitter de hasta una base, con 10 intentos por defecto. Los 408/425 se reintentan como transitorios.
+**Reason:** Revisión del operador: un solo `except RequestException`, sin ramas duplicadas, y 408/425 fuera del fail-fast por ser transitorios por definición.
+**Source:** revisión del operador sobre la implementación de US-001.
+**Impacts:** FR-002, FR-004, NFR-001, Q-001
 
 ### D-003: HTTPS y User-Agent por defecto
 
@@ -145,7 +145,18 @@ SO THAT se sepa por qué se salta un juego
 
 ## Questions
 
-Sin preguntas abiertas: el comportamiento quedó definido en el plan aprobado.
+### Q-001: ¿Cómo se acota el peor caso del backoff?
+
+**Status:** open
+**Why it matters:** Con base 20s y 10 intentos, el peor caso ronda ~2.8h de esperas por juego, muy por encima del original (~180s). Sin tope, un juego con fallo persistente bloquea un hilo horas.
+**Recommended:** Opción A — tope por espera, porque conserva la tolerancia actual y solo recorta la cola larga.
+
+| Option | Answer | Choose this if... | Impact |
+|--------|--------|-------------------|--------|
+| A | Tope máximo por espera (p. ej. 60–120s) | se quiere conservar intentos y base actuales | NFR-001 queda acotado |
+| B | Menos intentos por defecto | se prefiere fallar antes y reintentar por `--retry-file` | FR-004 cambia el defecto |
+| C | Base menor (p. ej. 1–2s) | se prefiere converger al diseño original del plan | NFR-001 y D-002 se actualizan |
+| Custom | [User-defined answer] | None of the options fit | Update requirements accordingly |
 
 ## Glossary
 
