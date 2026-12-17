@@ -3,7 +3,8 @@
 import argparse
 import json
 import logging
-from datetime import datetime as dt, timedelta as td
+from datetime import datetime as dt
+from datetime import timedelta as td
 
 from sqlalchemy import create_engine
 
@@ -12,8 +13,8 @@ from constants import LEAGUE_ID, SPORT_ID
 from constants.table_names import STG_OFFICIALS
 from core.config import settings
 from pipeline import ChunkResult, scrape_chunk
-from scrapers import People, Transactions
 from scheduler import get_schedule, normalize_date
+from scrapers import People, Transactions
 
 logger = logging.getLogger(__name__)
 
@@ -95,8 +96,8 @@ def run(
     game_pks: list[int],
     batch_size: int,
     engine,
-    start_date: str,
-    end_date: str,
+    start_date: str | None,
+    end_date: str | None,
     major_league: str,
     major_league_id: int,
     max_workers: int = 10,
@@ -195,7 +196,7 @@ def main(argv: list[str] | None = None) -> None:
         tx_start = tx_end = date
     else:
         tx_start, tx_end = start_date, end_date
-        
+
     run(
         game_pks, args.batch, engine,
         tx_start, tx_end,
