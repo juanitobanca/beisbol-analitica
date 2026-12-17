@@ -36,6 +36,7 @@ class MLBHttpClient:
         last_exc: Exception | None = None
 
         for attempt in range(1, max_retries + 1):
+            retry_after = 0.0
             try:
                 response = self._session.get(url, timeout=30)
                 response.raise_for_status()
@@ -45,6 +46,11 @@ class MLBHttpClient:
                 if status is not None and 400 <= status < 500 and status not in RETRYABLE_STATUS_CODES:
                     raise RuntimeError(f"Request failed for {url}: {exc}") from exc
 
+                try:
+                    retry_after = max(0.0, float(exc.response.headers.get("Retry-After", 0)))
+                except (AttributeError, TypeError, ValueError):
+                    retry_after = 0.0
+
                 last_exc = exc
                 logger.warning("Attempt %d/%d failed for %s: %s", attempt, max_retries, url, exc)
 
@@ -53,7 +59,7 @@ class MLBHttpClient:
                     settings.retry_delay_seconds * 2 ** (attempt - 1),
                     RETRY_MAX_DELAY_SECONDS,
                 )
-                time.sleep(delay + random.uniform(0, settings.retry_delay_seconds))
+                time.sleep(max(delay, retry_after) + random.uniform(0, settings.retry_delay_seconds))
 
         raise RuntimeError(
             f"All {max_retries} attempts exhausted for {url}"

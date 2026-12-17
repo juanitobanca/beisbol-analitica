@@ -30,8 +30,8 @@ Las corridas cubren 11 ligas y rangos de meses: un puñado de juegos problemáti
 **So that** un bache temporal de la API no marque juegos como fallidos
 
 **Acceptance Criteria:**
-- [ ] Dos 500 seguidos de un 200 recuperan el juego con esperas crecientes entre intentos
-- [ ] Un timeout persistente agota los intentos configurados y reporta el juego como fallido
+- [x] Dos 500 seguidos de un 200 recuperan el juego con esperas crecientes entre intentos
+- [x] Un timeout persistente agota los intentos configurados y reporta el juego como fallido
 - [x] El peor caso por juego está acotado y documentado (tope 60s, peor caso ~8–11 min)
 
 ### US-003: Respeto a Retry-After
@@ -41,7 +41,7 @@ Las corridas cubren 11 ligas y rangos de meses: un puñado de juegos problemáti
 **So that** no se agrave el rate limiting con reintentos prematuros
 
 **Acceptance Criteria:**
-- [ ] Un 429 con `Retry-After: 10` espera al menos 10s antes de reintentar
+- [x] Un 429 con `Retry-After: 10` espera al menos 10s antes de reintentar
 
 ### US-004: Diagnóstico sin ruido
 
